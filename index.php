@@ -563,6 +563,14 @@ if ($livereport == "enable" || $livereport == "") {
     $("#reloadHotspotActive").load("./hotspot/hotspotactive.php?session=' . $session . '"); }, interval);})
 </script>
 ';
+} elseif ($ppp == "active") {
+  echo '<script>
+  $(document).ready(function(){
+    var interval = "' . ($areload * 1000) . '";
+    setInterval(function() {
+    $("#reloadPPPActive").load("./ppp/pppactive.php?session=' . $session . '"); }, interval);})
+</script>
+';
 } elseif ($userprofile == "add" || substr($userprofile, 0, 1) == "*" || $userprofile != "") {
   echo "<script>
   //enable disable input on ready
