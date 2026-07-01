@@ -47,10 +47,21 @@ Each directory contains related functionality:
   - `exportusers.php`: Export users to script/CSV
   - `quickprint.php`: Voucher printing
 
-- **`ppp/`**: PPP/PPPoE active sessions management
-  - `pppactive.php`: Display and manage active PPPoE connections
-  - RouterOS API path: `/ppp/active/print` (get sessions), `/ppp/active/remove` (disconnect)
-  - Displays connection details: Name, Service type, Caller ID, IP address, Uptime, Encoding
+- **`ppp/`**: PPP/PPPoE management (secrets, profiles, active sessions)
+  - **Secrets Management:**
+    - `pppsecrets.php`: List all PPP user secrets
+    - `addsecret.php`: Add new PPP secret with username, password, service type, profile, addresses, and comment
+    - `secretbyname.php`: Edit existing PPP secret
+    - API: `/ppp/secret/print`, `/ppp/secret/add`, `/ppp/secret/set`, `/ppp/secret/remove`
+  - **Profiles Management:**
+    - `pppprofile.php`: List all PPP profiles (rate-limit, session-timeout, addresses)
+    - `addpppprofile.php`: Add new PPP profile configuration
+    - `profilebyname.php`: Edit existing PPP profile
+    - API: `/ppp/profile/print`, `/ppp/profile/add`, `/ppp/profile/set`, `/ppp/profile/remove`
+  - **Active Sessions:**
+    - `pppactive.php`: Display and manage active PPPoE connections
+    - API: `/ppp/active/print`, `/ppp/active/remove`
+    - Shows: Name, Service type, Caller ID, IP address, Uptime, Encoding
 
 - **`dashboard/`**: Monitoring and analytics
   - `home.php`: Main dashboard with live statistics
@@ -68,10 +79,12 @@ Each directory contains related functionality:
   - `uplogo.php`: Upload custom branding
 
 - **`process/`**: API handlers for form submissions
-  - `users.php`: User CRUD operations
-  - `userprofile.php`: Profile management
+  - `users.php`: Hotspot user CRUD operations
+  - `userprofile.php`: Hotspot profile management
   - `pscheduler.php`: Schedule user expiration
+  - `psecret.php`: PPP secret actions (enable, disable, remove)
   - `removepactive.php`: Disconnect active PPP connections
+  - `removepprofile.php`: Delete PPP profiles
   - `reboot.php`: Router reboot actions
 
 - **`dhcp/`**, **`system/`**, **`voucher/`**: Additional system features
