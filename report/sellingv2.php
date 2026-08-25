@@ -63,7 +63,48 @@ if (!isset($_SESSION["mikhmon"])) {
 	const salesCurrency = "<?= $currency ?>";
 </script>
 
-<div class="row">
+<style>
+/* ---- Report v2 UI (scoped to #reportV2) ---- */
+#reportV2 .v2-cards { display:flex; flex-wrap:wrap; margin:0 -6px 6px; }
+#reportV2 .v2-cards > div { padding:6px; box-sizing:border-box; }
+#reportV2 .v2-card {
+	background:#fff; border:1px solid #e3e3e3; border-radius:5px;
+	padding:12px 14px; height:100%;
+	box-shadow:0 1px 3px rgba(0,0,0,.08);
+	border-bottom:3px solid var(--v2-accent, #20a8d8);
+}
+#reportV2 .v2-card .v2-label { font-size:13px; font-weight:600; color:#6b7280; }
+#reportV2 .v2-card .v2-desc  { font-size:11px; color:#9aa1ab; margin-top:2px; }
+#reportV2 .v2-card .v2-val   { font-size:24px; font-weight:700; margin-top:6px; color:var(--v2-accent, #20a8d8); }
+
+#reportV2 .v2-toolbar {
+	background:#fff; border:1px solid #e3e3e3; border-radius:5px;
+	box-shadow:0 1px 3px rgba(0,0,0,.08); padding:12px 14px; margin-bottom:12px;
+	display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px;
+}
+#reportV2 .v2-field { display:flex; flex-direction:column; }
+#reportV2 .v2-field label { font-size:11px; font-weight:600; color:#6b7280; margin-bottom:3px; text-transform:uppercase; letter-spacing:.3px; }
+#reportV2 .v2-field .form-control { min-width:120px; }
+#reportV2 .v2-field.grow { flex:1 1 200px; }
+#reportV2 .v2-field.grow .form-control { width:100%; min-width:0; }
+#reportV2 .v2-toolbar .v2-actions { margin-left:auto; }
+
+/* Sticky table header + zebra rows */
+#reportV2 .v2-table-wrap { border:1px solid #e3e3e3; border-radius:5px; overflow:auto; max-height:65vh; }
+#reportV2 #dataTable { margin:0; }
+#reportV2 #dataTable thead th {
+	position:sticky; top:0; z-index:3;
+	background:#F5F6F7; box-shadow:inset 0 -1px 0 #c1c1c1;
+}
+#reportV2 #dataTable tbody tr:nth-child(even) { background:#fafafa; }
+#reportV2 #dataTable th.num, #reportV2 #dataTable td.num { text-align:right; }
+#reportV2 #dataTable th.no, #reportV2 #dataTable td.no { width:48px; text-align:center; }
+
+#reportV2 .v2-pager { display:flex; align-items:center; justify-content:flex-end; gap:6px; margin-top:10px; }
+#reportV2 .v2-pager .v2-pageinfo { color:#6b7280; margin-right:6px; }
+</style>
+
+<div class="row" id="reportV2">
 <div class="col-12">
 <div class="card">
 <div class="card-header">
@@ -72,63 +113,53 @@ if (!isset($_SESSION["mikhmon"])) {
 <div class="card-body">
 
 	<!-- Summary cards -->
-	<div class="row mr-b-10">
-		<div class="col-box-4">
-			<div class="card box-bordered" style="padding:12px;">
-				<span><b><?= $_total ?></b></span>
-				<h2 style="margin:6px 0 0 0;"><span id="totalAmount"><?= $currency ?> 0</span></h2>
+	<div class="v2-cards">
+		<div style="width:33.33%;">
+			<div class="v2-card" style="--v2-accent:#20a8d8;">
+				<div class="v2-label"><?= $_total ?></div>
+				<div class="v2-desc">All sales in range</div>
+				<div class="v2-val" id="totalAmount"><?= $currency ?> 0</div>
 			</div>
 		</div>
-		<div class="col-box-4">
-			<div class="card box-bordered" style="padding:12px;">
-				<span><b><span id="sellerName">Seller</span> share</b></span>
-				<h2 style="margin:6px 0 0 0;"><span id="sellerShare"><?= $currency ?> 0</span></h2>
+		<div style="width:33.33%;">
+			<div class="v2-card" style="--v2-accent:#4dbd74;">
+				<div class="v2-label"><span id="sellerName">Seller</span> share</div>
+				<div class="v2-desc">Seller's computed share</div>
+				<div class="v2-val" id="sellerShare"><?= $currency ?> 0</div>
 			</div>
 		</div>
-		<div class="col-box-4">
-			<div class="card box-bordered" style="padding:12px;">
-				<span><b>Mugiwara share</b></span>
-				<h2 style="margin:6px 0 0 0;"><span id="mgwShare"><?= $currency ?> 0</span></h2>
+		<div style="width:33.33%;">
+			<div class="v2-card" style="--v2-accent:#6f42c1;">
+				<div class="v2-label">Mugiwara share</div>
+				<div class="v2-desc">Remaining share</div>
+				<div class="v2-val" id="mgwShare"><?= $currency ?> 0</div>
 			</div>
-		</div>
-	</div>
-	<div class="row mr-b-10">
-		<div class="col-12">
-			<div id="profileCards" class="row"></div>
 		</div>
 	</div>
 
-	<!-- Filters -->
-	<div class="row mr-b-10">
-		<div class="col-box-2">
-			<label style="font-size:12px;"><?= $_date ?> From</label>
+	<!-- Per-profile cards -->
+	<div class="v2-cards" id="profileCards"></div>
+
+	<!-- Filter toolbar -->
+	<div class="v2-toolbar">
+		<div class="v2-field">
+			<label><?= $_date ?> From</label>
 			<input type="date" id="dateFrom" class="form-control">
 		</div>
-		<div class="col-box-2">
-			<label style="font-size:12px;"><?= $_date ?> To</label>
+		<div class="v2-field">
+			<label><?= $_date ?> To</label>
 			<input type="date" id="dateTo" class="form-control">
 		</div>
-		<div class="col-box-3">
-			<label style="font-size:12px;"><?= $_search ?></label>
-			<input type="text" id="search" class="form-control" placeholder="<?= $_search ?> (<?= $_user_name ?> / <?= $_comment ?>)">
+		<div class="v2-field grow">
+			<label><?= $_search ?></label>
+			<input type="text" id="search" class="form-control" placeholder="<?= $_user_name ?> / <?= $_comment ?>">
 		</div>
-		<div class="col-box-2">
-			<label style="font-size:12px;"><?= $_profile ?></label>
+		<div class="v2-field">
+			<label><?= $_profile ?></label>
 			<select id="profile" class="form-control"></select>
 		</div>
-		<div class="col-box-1">
-			<label style="font-size:12px;">Show</label>
-			<select id="perPage" class="form-control">
-				<option value="10">10</option>
-				<option value="20" selected>20</option>
-				<option value="50">50</option>
-				<option value="100">100</option>
-			</select>
-		</div>
-	</div>
-	<div class="row mr-b-10">
-		<div class="col-box-3">
-			<label style="font-size:12px;">Seller</label>
+		<div class="v2-field">
+			<label>Seller</label>
 			<select id="seller" class="form-control">
 				<option value="">All sellers</option>
 				<option value="Sam">Sam</option>
@@ -141,8 +172,8 @@ if (!isset($_SESSION["mikhmon"])) {
 				<option value="Bobot">Bobot</option>
 			</select>
 		</div>
-		<div class="col-box-2">
-			<label style="font-size:12px;">Seller share %</label>
+		<div class="v2-field">
+			<label>Share %</label>
 			<select id="sharePercent" class="form-control">
 				<option value="0.20">20</option>
 				<option value="0.25">25</option>
@@ -153,25 +184,33 @@ if (!isset($_SESSION["mikhmon"])) {
 				<option value="0.50">50</option>
 			</select>
 		</div>
-	</div>
-	<div class="row mr-b-10">
-		<div class="col-12">
+		<div class="v2-field">
+			<label>Show</label>
+			<select id="perPage" class="form-control">
+				<option value="10">10</option>
+				<option value="20" selected>20</option>
+				<option value="50">50</option>
+				<option value="100">100</option>
+			</select>
+		</div>
+		<div class="v2-field v2-actions">
+			<label>&nbsp;</label>
 			<button class="btn bg-primary" id="csvBtn" onclick="downloadFilteredCSV()" title="Download selling report"><i class="fa fa-download"></i> CSV</button>
 		</div>
 	</div>
 
 	<!-- Table -->
-	<div class="overflow box-bordered" style="max-height: 60vh">
+	<div class="v2-table-wrap">
 		<table id="dataTable" class="table table-bordered table-hover text-nowrap">
 			<thead class="thead-light">
 			<tr>
-				<th>&#8470;</th>
+				<th class="no">&#8470;</th>
 				<th><?= $_date ?></th>
 				<th><?= $_time ?></th>
 				<th><?= $_user_name ?></th>
 				<th><?= $_profile ?></th>
 				<th><?= $_comment ?></th>
-				<th style="text-align:right;"><?= $_price ?></th>
+				<th class="num"><?= $_price ?></th>
 			</tr>
 			</thead>
 			<tbody id="tableData"></tbody>
@@ -179,12 +218,10 @@ if (!isset($_SESSION["mikhmon"])) {
 	</div>
 
 	<!-- Pager -->
-	<div class="row" style="margin-top:8px;">
-		<div class="col-12" style="text-align:right;">
-			<span style="margin-right:10px;">Page <span id="pageData">1</span> of <span id="totalPageData">-</span></span>
-			<button type="button" class="btn bg-primary" onclick="prevPage()"><i class="fa fa-angle-left"></i> Prev</button>
-			<button type="button" class="btn bg-primary" onclick="nextPage()">Next <i class="fa fa-angle-right"></i></button>
-		</div>
+	<div class="v2-pager">
+		<span class="v2-pageinfo">Page <span id="pageData">1</span> of <span id="totalPageData">-</span></span>
+		<button type="button" class="btn bg-primary" onclick="prevPage()"><i class="fa fa-angle-left"></i> Prev</button>
+		<button type="button" class="btn bg-primary" onclick="nextPage()">Next <i class="fa fa-angle-right"></i></button>
 	</div>
 
 </div>
@@ -273,13 +310,13 @@ const dispalySalesData = (paginated) => {
   const tableData = document.getElementById('tableData');
   let html = '';
   paginated.forEach((d, index) => {
-    html += '<tr><th scope="row">' + ((page - 1) * perPage + index + 1) + '</th>' +
+    html += '<tr><th class="no" scope="row">' + ((page - 1) * perPage + index + 1) + '</th>' +
       '<td>' + d.date + '</td>' +
       '<td>' + d.time + '</td>' +
       '<td>' + d.code + '</td>' +
       '<td>' + d.profile + '</td>' +
       '<td>' + d.comment + '</td>' +
-      '<td style="text-align:right;">' + d.amount + '</td></tr>';
+      '<td class="num">' + d.amount + '</td></tr>';
   });
   tableData.innerHTML = html;
 };
@@ -368,14 +405,18 @@ const initProfileControls = () => {
   salesProfiles.forEach((p) => { opts += '<option value="' + p + '">' + p + '</option>'; });
   $('#profile').html(opts);
 
-  // Per-profile summary cards
+  // Per-profile summary cards (white cards, cycling accent color)
+  const palette = ['#20a8d8', '#4dbd74', '#f86c6b', '#ffc107', '#6f42c1', '#20c997', '#e83e8c'];
   let cards = '';
-  const width = salesProfiles.length > 0 ? Math.max(2, Math.floor(12 / salesProfiles.length)) : 12;
-  salesProfiles.forEach((p) => {
-    cards += '<div class="col-box-' + width + '">' +
-      '<div class="card box-bordered" style="padding:12px;">' +
-      '<span><b>' + p + '</b></span>' +
-      '<h3 style="margin:6px 0 0 0;"><span id="profileSales-' + slugify(p) + '">' + fmtMoney(0) + '</span></h3>' +
+  const widthPct = salesProfiles.length > 0
+    ? (100 / Math.min(salesProfiles.length, 4)).toFixed(4) : 100;
+  salesProfiles.forEach((p, i) => {
+    const accent = palette[i % palette.length];
+    cards += '<div style="width:' + widthPct + '%;">' +
+      '<div class="v2-card" style="--v2-accent:' + accent + ';">' +
+      '<div class="v2-label">' + p + '</div>' +
+      '<div class="v2-desc">Profile sales</div>' +
+      '<div class="v2-val" id="profileSales-' + slugify(p) + '">' + fmtMoney(0) + '</div>' +
       '</div></div>';
   });
   document.getElementById('profileCards').innerHTML = cards;
