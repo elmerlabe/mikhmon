@@ -118,7 +118,7 @@ if (!isset($_SESSION["mikhmon"])) {
     $ssch = "active";
     $mpage = $_system_scheduler;
     $schmenu = "menu-open";
-  } elseif ($report == "selling" || $report == "resume-report") {
+  } elseif ($report == "selling" || $report == "resume-report" || $report == "selling-v2") {
     $sselling = "active";
     $mpage = $_report;
   } elseif ($userprofile == "add") {
@@ -354,7 +354,7 @@ include('./info.php');
   <!--traffic monitor-->
   <a href="./?interface=traffic-monitor&session=<?= $session; ?>" class="menu <?= $strafficmonitor; ?>"><i class=" fa fa-area-chart"></i> <?= $_traffic_monitor ?></a>
   <!--report-->
-  <a href="./?report=selling&idbl=<?= strtolower(date("M")) . date("Y"); ?>&session=<?= $session; ?>" class="menu <?= $sselling; ?>"><i class="nav-icon fa fa-money"></i> <?= $_report ?></a>
+  <a href="./?report=selling-v2&idbl=<?= strtolower(date("M")) . date("Y"); ?>&session=<?= $session; ?>" class="menu <?= $sselling; ?>"><i class="nav-icon fa fa-money"></i> <?= $_report ?></a>
   <!--settings-->
   <div class="dropdown-btn <?= $ssett; ?>"><i class=" fa fa-gear"></i> <?= $_settings ?> 
     <i class="fa fa-caret-down"></i> &nbsp;

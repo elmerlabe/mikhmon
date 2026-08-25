@@ -119,7 +119,7 @@ if (!isset($_SESSION["mikhmon"])) {
 
   $pagehotspot = array('users','hosts','ipbinding','cookies','log','dhcp-leases');
   $pageppp = array('secrets','profiles','active',);
-  $pagereport = array('userlog','selling');
+  $pagereport = array('userlog','selling','selling-v2');
 
   include_once('./include/headhtml.php');
 
@@ -411,6 +411,11 @@ elseif ($removeexpiredhotspotuser != "") {
 // selling
   elseif ($report == "selling") {
     include_once('./report/selling.php');
+  }
+
+// selling v2
+  elseif ($report == "selling-v2") {
+    include_once('./report/sellingv2.php');
   }
 
 // selling
